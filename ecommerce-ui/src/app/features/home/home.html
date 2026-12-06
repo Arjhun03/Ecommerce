@@ -1,0 +1,25 @@
+<section class="home-container">
+  <h1>Welcome to E-Commerce</h1>
+
+  <p>Your shopping application foundation is ready.</p>
+
+  <div class="connection-card">
+    <h2>Backend Connection</h2>
+
+    <p>{{ healthMessage }}</p>
+
+    <p>
+      Database Status:
+      <strong>{{ databaseStatus }}</strong>
+    </p>
+
+    <p>
+      API Status:
+      <strong>{{ isConnected ? 'Connected' : 'Not Connected' }}</strong>
+    </p>
+
+    <button (click)="checkApiConnection()">
+      Check Connection Again
+    </button>
+  </div>
+</section>
