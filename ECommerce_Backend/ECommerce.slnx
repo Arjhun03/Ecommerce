@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../ECommerce_Tests/ECommerce.UnitTests/ECommerce.UnitTests.csproj" />
+  <Project Path="ECommerce.Api/ECommerce.Api.csproj" />
+</Solution>
