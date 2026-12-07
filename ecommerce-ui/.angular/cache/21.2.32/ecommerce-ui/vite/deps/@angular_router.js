@@ -1,4 +1,8 @@
 import {
+  Title
+} from "./chunk-XR4QGEHV.js";
+import "./chunk-L45TDSF6.js";
+import {
   HashLocationStrategy,
   Location,
   LocationStrategy,
@@ -6,13 +10,12 @@ import {
   PRECOMMIT_HANDLER_SUPPORTED,
   PathLocationStrategy,
   PlatformNavigation,
-  Title,
   ViewportScroller
-} from "./chunk-YE4TKIPQ.js";
+} from "./chunk-2RGZPNGK.js";
 import {
   LOCATION_INITIALIZED,
   PlatformLocation
-} from "./chunk-UG3SH5DG.js";
+} from "./chunk-XQ3ZX7IR.js";
 import {
   APP_BOOTSTRAP_LISTENER,
   ApplicationRef,
@@ -120,7 +123,7 @@ import {
   ɵɵloadQuery,
   ɵɵqueryRefresh,
   ɵɵsanitizeUrlOrResourceUrl
-} from "./chunk-EQ5LONLC.js";
+} from "./chunk-JLHRYPFP.js";
 
 // node_modules/@angular/router/fesm2022/_router-chunk.mjs
 var PRIMARY_OUTLET = "primary";

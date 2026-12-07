@@ -1,0 +1,91 @@
+
+.form-page {
+  max-width: 700px;
+  margin: 30px auto;
+  padding: 30px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.form-header {
+  margin-bottom: 25px;
+
+  h1 {
+    margin: 0 0 8px;
+    color: #1f2937;
+  }
+
+  p {
+    color: #6b7280;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+
+  label {
+    font-weight: 600;
+    color: #374151;
+  }
+
+  input:not([type="checkbox"]),
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font: inherit;
+    box-sizing: border-box;
+  }
+}
+
+.checkbox-group {
+  flex-direction: row;
+  align-items: center;
+
+  label {
+    font-weight: 400;
+  }
+}
+
+.validation-error,
+.error-message {
+  color: #b91c1c;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+
+  a,
+  button {
+    padding: 11px 18px;
+    border-radius: 6px;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .cancel-button {
+    background: #f3f4f6;
+    color: #374151;
+  }
+
+  button {
+    background: #2563eb;
+    color: white;
+    border: none;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}

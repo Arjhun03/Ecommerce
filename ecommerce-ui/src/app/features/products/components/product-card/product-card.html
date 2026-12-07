@@ -1,0 +1,40 @@
+
+<article class="product-card">
+
+  <div class="product-image">
+    @if (product().imageUrl) {
+      <img
+        [src]="product().imageUrl"
+        [alt]="product().productName"
+      />
+    } @else {
+      <div class="image-placeholder">
+        No Image Available
+      </div>
+    }
+  </div>
+
+  <div class="product-details">
+    <span class="category-name">
+      {{ product().categoryName }}
+    </span>
+
+    <h3>{{ product().productName }}</h3>
+
+    <p class="description">
+      {{ product().description || 'No description available.' }}
+    </p>
+
+    <div class="product-footer">
+      <strong>
+        {{ product().price | currency:'INR':'symbol':'1.2-2' }}
+      </strong>
+
+      <span [class.active]="product().isActive"
+            [class.inactive]="!product().isActive">
+        {{ product().isActive ? 'Available' : 'Unavailable' }}
+      </span>
+    </div>
+  </div>
+
+</article>

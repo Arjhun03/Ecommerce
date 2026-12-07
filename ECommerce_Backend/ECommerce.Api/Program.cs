@@ -1,4 +1,8 @@
 using ECommerce.Api.Data;
+using ECommerce.Api.Repositories;
+using ECommerce.Api.Repositories.Interfaces;
+using ECommerce.Api.Services;
+using ECommerce.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -6,6 +10,14 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Controllers
 builder.Services.AddControllers();
+
+// Product Repository and Service
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
+
+// Category Repository and Service
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 // SQL Server and EF Core
 var connectionString = builder.Configuration
@@ -21,6 +33,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
 // CORS for Angular development server
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularPolicy", policy =>
@@ -31,6 +44,7 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
+
 
 // OpenAPI
 builder.Services.AddOpenApi();

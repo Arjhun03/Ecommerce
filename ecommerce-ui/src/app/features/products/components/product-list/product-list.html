@@ -1,0 +1,90 @@
+
+<section class="product-page">
+
+  <header class="page-header">
+    <div>
+      <h1>Product Management</h1>
+      <p>Manage your store products.</p>
+    </div>
+
+    <a routerLink="/admin/products/new" class="add-button">
+      + Add Product
+    </a>
+  </header>
+
+  <div class="filter-section">
+    <label for="categoryFilter">Filter by Category</label>
+
+    <select
+      id="categoryFilter"
+      [value]="selectedCategoryId ?? ''"
+      (change)="onCategoryChange($event)">
+
+      <option value="">All Categories</option>
+
+      @for (category of categories; track category.categoryId) {
+        <option [value]="category.categoryId">
+          {{ category.categoryName }}
+        </option>
+      }
+    </select>
+  </div>
+
+  @if (isLoading) {
+    <p class="loading-message">Loading products...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+  }
+
+  @if (!isLoading && !errorMessage && products.length === 0) {
+    <p class="empty-message">No products found.</p>
+  }
+
+  @if (!isLoading && products.length > 0) {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+          @for (product of products; track product.productId) {
+            <tr>
+              <td>{{ product.productId }}</td>
+              <td>{{ product.productName }}</td>
+              <td>{{ product.categoryName }}</td>
+              <td>{{ product.price | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td>
+                <span [class.active]="product.isActive"
+                      [class.inactive]="!product.isActive">
+                  {{ product.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td class="actions">
+                <a [routerLink]="['/admin/products/edit', product.productId]">
+                  Edit
+                </a>
+
+                <button
+                  type="button"
+                  (click)="deleteProduct(product.productId, product.productName)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</section>

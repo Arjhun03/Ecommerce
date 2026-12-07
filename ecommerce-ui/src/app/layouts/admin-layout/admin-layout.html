@@ -1,7 +1,27 @@
+
 <section class="admin-container">
-  <h1>Admin Dashboard</h1>
 
-  <p>Welcome to the E-Commerce administration area.</p>
+  <header class="admin-header">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Manage your E-Commerce store.</p>
+    </div>
 
-  <a routerLink="/">Back to Store</a>
+    <a routerLink="/">Back to Store</a>
+  </header>
+
+  <nav class="admin-nav">
+    <a routerLink="/admin/categories" routerLinkActive="active">
+      Categories
+    </a>
+
+    <a routerLink="/admin/products" routerLinkActive="active">
+      Products
+    </a>
+  </nav>
+
+  <main class="admin-content">
+    <router-outlet></router-outlet>
+  </main>
+
 </section>

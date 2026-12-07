@@ -1,0 +1,78 @@
+
+<section class="category-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Category Management</h1>
+      <p>Manage your store product categories.</p>
+    </div>
+
+    <a routerLink="/admin/categories/new" class="add-button">
+      + Add Category
+    </a>
+  </div>
+
+  @if (isLoading) {
+    <p class="message">Loading categories...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+  }
+
+  @if (!isLoading && categories.length === 0 && !errorMessage) {
+    <div class="empty-state">
+      <h3>No categories found</h3>
+      <p>Create your first category to get started.</p>
+    </div>
+  }
+
+  @if (!isLoading && categories.length > 0) {
+    <div class="table-container">
+      <table>
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Category Name</th>
+          <th>Description</th>
+          <th>Products</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+          @for (category of categories; track category.categoryId) {
+            <tr>
+              <td>{{ category.categoryId }}</td>
+              <td>{{ category.categoryName }}</td>
+              <td>{{ category.description || '—' }}</td>
+              <td>{{ category.productCount }}</td>
+              <td>
+                <span [class.active]="category.isActive"
+                      [class.inactive]="!category.isActive">
+                  {{ category.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td class="actions">
+                <a [routerLink]="['/admin/categories/edit', category.categoryId]"
+                   class="edit-button">
+                  Edit
+                </a>
+
+                <button
+                  type="button"
+                  class="delete-button"
+                  (click)="deleteCategory(category.categoryId, category.categoryName)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</section>
+

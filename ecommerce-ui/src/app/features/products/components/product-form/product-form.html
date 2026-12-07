@@ -1,0 +1,114 @@
+
+<section class="form-page">
+
+  <header class="form-header">
+    <h1>{{ isEditMode ? 'Edit Product' : 'Add Product' }}</h1>
+    <p>{{ isEditMode ? 'Update product details.' : 'Add a new product to your store.' }}</p>
+  </header>
+
+  @if (isLoading) {
+    <p>Loading product details...</p>
+  } @else {
+    <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+
+      <div class="form-group">
+        <label for="productName">Product Name</label>
+        <input
+          id="productName"
+          type="text"
+          formControlName="productName"
+          placeholder="Enter product name"
+        />
+
+        @if (productForm.controls.productName.touched &&
+        productForm.controls.productName.invalid) {
+          <small class="validation-error">
+            Product name must be between 2 and 150 characters.
+          </small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="categoryId">Category</label>
+        <select id="categoryId" formControlName="categoryId">
+          <option [ngValue]="0">Select a category</option>
+
+          @for (category of categories; track category.categoryId) {
+            <option [ngValue]="category.categoryId">
+              {{ category.categoryName }}
+            </option>
+          }
+        </select>
+
+        @if (productForm.controls.categoryId.touched &&
+        productForm.controls.categoryId.invalid) {
+          <small class="validation-error">
+            Please select a valid category.
+          </small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          rows="4"
+          formControlName="description"
+          placeholder="Enter product description">
+        </textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Price (₹)</label>
+        <input
+          id="price"
+          type="number"
+          min="0.01"
+          step="0.01"
+          formControlName="price"
+          placeholder="Enter price"
+        />
+
+        @if (productForm.controls.price.touched &&
+        productForm.controls.price.invalid) {
+          <small class="validation-error">
+            Price must be greater than zero.
+          </small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="imageUrl">Image URL</label>
+        <input
+          id="imageUrl"
+          type="url"
+          formControlName="imageUrl"
+          placeholder="Enter image URL"
+        />
+      </div>
+
+      <div class="form-group checkbox-group">
+        <input
+          id="isActive"
+          type="checkbox"
+          formControlName="isActive"
+        />
+        <label for="isActive">Active Product</label>
+      </div>
+
+      @if (errorMessage) {
+        <p class="error-message">{{ errorMessage }}</p>
+      }
+
+      <div class="form-actions">
+        <a routerLink="/admin/products" class="cancel-button">Cancel</a>
+
+        <button type="submit" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update Product' : 'Create Product') }}
+        </button>
+      </div>
+
+    </form>
+  }
+
+</section>
