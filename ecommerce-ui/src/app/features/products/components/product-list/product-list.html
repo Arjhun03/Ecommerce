@@ -1,24 +1,25 @@
 
 <section class="product-page">
 
-  <header class="page-header">
+  <div class="page-header">
     <div>
-      <h1>Product Management</h1>
+      <h2>Product Management</h2>
       <p>Manage your store products.</p>
     </div>
 
     <a routerLink="/admin/products/new" class="add-button">
       + Add Product
     </a>
-  </header>
+  </div>
 
   <div class="filter-section">
-    <label for="categoryFilter">Filter by Category</label>
+    <label for="categoryFilter">Filter by Category:</label>
 
     <select
       id="categoryFilter"
+      #categorySelect
       [value]="selectedCategoryId ?? ''"
-      (change)="onCategoryChange($event)">
+      (change)="onCategoryChange(categorySelect.value)">
 
       <option value="">All Categories</option>
 
@@ -32,23 +33,18 @@
 
   @if (isLoading) {
     <p class="loading-message">Loading products...</p>
-  }
-
-  @if (errorMessage) {
+  } @else if (errorMessage) {
     <p class="error-message">{{ errorMessage }}</p>
-  }
-
-  @if (!isLoading && !errorMessage && products.length === 0) {
+    <button type="button" (click)="loadProducts()">Try Again</button>
+  } @else if (products.length === 0) {
     <p class="empty-message">No products found.</p>
-  }
-
-  @if (!isLoading && products.length > 0) {
-    <div class="table-wrapper">
+  } @else {
+    <div class="table-container">
       <table>
         <thead>
         <tr>
           <th>ID</th>
-          <th>Product</th>
+          <th>Product Name</th>
           <th>Category</th>
           <th>Price</th>
           <th>Status</th>
@@ -62,20 +58,19 @@
               <td>{{ product.productId }}</td>
               <td>{{ product.productName }}</td>
               <td>{{ product.categoryName }}</td>
-              <td>{{ product.price | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td>{{ product.price | currency:'INR' }}</td>
               <td>
-                <span [class.active]="product.isActive"
-                      [class.inactive]="!product.isActive">
-                  {{ product.isActive ? 'Active' : 'Inactive' }}
-                </span>
+                {{ product.isActive ? 'Active' : 'Inactive' }}
               </td>
               <td class="actions">
-                <a [routerLink]="['/admin/products/edit', product.productId]">
+                <a
+                  [routerLink]="['/admin/products/edit', product.productId]">
                   Edit
                 </a>
 
                 <button
                   type="button"
+                  class="delete-button"
                   (click)="deleteProduct(product.productId, product.productName)">
                   Delete
                 </button>

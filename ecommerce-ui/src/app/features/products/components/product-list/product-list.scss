@@ -1,6 +1,6 @@
 
 .product-page {
-  padding: 25px;
+  padding: 20px;
   background: white;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
@@ -13,7 +13,7 @@
   gap: 15px;
   margin-bottom: 25px;
 
-  h1 {
+  h2 {
     margin: 0 0 8px;
     color: #1f2937;
   }
@@ -25,11 +25,11 @@
 }
 
 .add-button {
-  padding: 11px 16px;
+  padding: 10px 16px;
   background: #2563eb;
   color: white;
-  border-radius: 6px;
   text-decoration: none;
+  border-radius: 6px;
 }
 
 .filter-section {
@@ -43,13 +43,13 @@
   }
 
   select {
-    padding: 9px;
+    padding: 9px 12px;
     border: 1px solid #d1d5db;
     border-radius: 6px;
   }
 }
 
-.table-wrapper {
+.table-container {
   overflow-x: auto;
 }
 
@@ -69,16 +69,6 @@ table {
   }
 }
 
-.active {
-  color: #15803d;
-  font-weight: 600;
-}
-
-.inactive {
-  color: #b91c1c;
-  font-weight: 600;
-}
-
 .actions {
   display: flex;
   gap: 12px;
@@ -88,23 +78,23 @@ table {
     color: #2563eb;
     text-decoration: none;
   }
+}
 
-  button {
-    border: none;
-    background: transparent;
-    color: #dc2626;
-    cursor: pointer;
-    font: inherit;
-  }
+.delete-button {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  cursor: pointer;
+  font: inherit;
 }
 
 .loading-message,
 .empty-message {
+  padding: 25px;
+  text-align: center;
   color: #6b7280;
-  padding: 20px 0;
 }
 
 .error-message {
   color: #b91c1c;
-  padding: 12px;
 }

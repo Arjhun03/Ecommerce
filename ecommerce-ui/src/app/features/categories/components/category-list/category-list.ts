@@ -1,5 +1,11 @@
 
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectorRef
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
@@ -16,6 +22,7 @@ import { CategoryService } from '../../services/category.service';
 export class CategoryList implements OnInit {
 
   private readonly categoryService = inject(CategoryService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   categories: Category[] = [];
   isLoading = false;
@@ -30,22 +37,32 @@ export class CategoryList implements OnInit {
     this.errorMessage = '';
 
     this.categoryService.getAll().subscribe({
+
       next: (data) => {
         console.log('Categories received:', data);
 
         this.categories = data;
         this.isLoading = false;
+
+        this.cdr.markForCheck();
       },
+
       error: (error) => {
         console.error('Category API error:', error);
 
-        this.errorMessage = 'Unable to load categories. Please try again.';
+        this.errorMessage =
+          'Unable to load categories. Please try again.';
+
         this.isLoading = false;
+
+        this.cdr.markForCheck();
       }
+
     });
   }
 
   deleteCategory(id: number, name: string): void {
+
     const confirmed = window.confirm(
       `Are you sure you want to delete "${name}"?`
     );
@@ -55,9 +72,11 @@ export class CategoryList implements OnInit {
     }
 
     this.categoryService.delete(id).subscribe({
+
       next: () => {
         this.loadCategories();
       },
+
       error: (error) => {
         console.error('Error deleting category:', error);
 
@@ -65,9 +84,13 @@ export class CategoryList implements OnInit {
           this.errorMessage =
             'This category cannot be deleted because it contains products.';
         } else {
-          this.errorMessage = 'Unable to delete category. Please try again.';
+          this.errorMessage =
+            'Unable to delete category. Please try again.';
         }
+
+        this.cdr.markForCheck();
       }
+
     });
   }
 }
