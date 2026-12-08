@@ -1,1 +1,110 @@
-<p>register works!</p>
+
+<section class="auth-container">
+  <div class="auth-card">
+    <div class="auth-heading">
+      <h1>Create Account</h1>
+      <p>Join us and start shopping today.</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+        <input
+          type="text"
+          id="fullName"
+          name="fullName"
+          [(ngModel)]="fullName"
+          placeholder="Enter your full name"
+          required
+          minlength="2"
+          maxlength="100"
+          #nameField="ngModel"
+        />
+        <small class="validation-message"
+               *ngIf="nameField.invalid && nameField.touched">
+          Name must contain at least 2 characters.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          required
+          email
+          maxlength="256"
+          #emailField="ngModel"
+        />
+        <small class="validation-message"
+               *ngIf="emailField.invalid && emailField.touched">
+          Please enter a valid email address.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Create a password"
+          required
+          minlength="8"
+          maxlength="128"
+          #passwordField="ngModel"
+        />
+        <small class="validation-message"
+               *ngIf="passwordField.invalid && passwordField.touched">
+          Password must contain at least 8 characters.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          [(ngModel)]="confirmPassword"
+          placeholder="Confirm your password"
+          required
+          #confirmPasswordField="ngModel"
+        />
+        <small class="validation-message"
+               *ngIf="confirmPasswordField.touched && confirmPassword !== password">
+          Passwords do not match.
+        </small>
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <div class="success-message" *ngIf="successMessage">
+        {{ successMessage }}
+      </div>
+
+      <button
+        type="submit"
+        class="submit-button"
+        [disabled]="registerForm.invalid || isLoading || password !== confirmPassword"
+      >
+        {{ isLoading ? 'Creating account...' : 'Create Account' }}
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      <p>
+        Already have an account?
+        <a routerLink="/login">Login here</a>
+      </p>
+    </div>
+  </div>
+</section>

@@ -1,8 +1,12 @@
 
 import { Routes } from '@angular/router';
+
 import { CustomerLayout } from './layouts/customer-layout/customer-layout';
 import { AdminLayout } from './layouts/admin-layout/admin-layout';
 import { Home } from './features/home/home';
+
+import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   // Customer pages
@@ -10,24 +14,34 @@ export const routes: Routes = [
     path: '',
     component: CustomerLayout,
     children: [
-      { path: '', component: Home },
+      {
+        path: '',
+        component: Home
+      },
       {
         path: 'login',
         loadComponent: () =>
-          import('./features/auth/login/login').then(page => page.Login)
+          import('./features/auth/login/login')
+            .then(page => page.Login)
       },
       {
         path: 'register',
         loadComponent: () =>
-          import('./features/auth/register/register').then(page => page.Register)
+          import('./features/auth/register/register')
+            .then(page => page.Register)
       }
     ]
   },
 
-  // Admin pages
+  // Admin pages - Admin role required
   {
     path: 'admin',
     component: AdminLayout,
+    canActivate: [authGuard],
+    canActivateChild: [roleGuard],
+    data: {
+      roles: ['Admin']
+    },
     children: [
       {
         path: '',

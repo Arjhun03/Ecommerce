@@ -1,3 +1,4 @@
+
 using ECommerce.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,19 +36,27 @@ public class ApplicationDbContext : DbContext
                 .IsRequired();
 
             entity.Property(u => u.Email)
-                .HasMaxLength(150)
+                .HasMaxLength(256)
                 .IsRequired();
 
-            entity.HasIndex(u => u.Email)
+            entity.Property(u => u.NormalizedEmail)
+                .HasMaxLength(256)
+                .IsRequired();
+
+            entity.HasIndex(u => u.NormalizedEmail)
                 .IsUnique();
 
             entity.Property(u => u.PasswordHash)
-                .HasMaxLength(255)
                 .IsRequired();
 
             entity.Property(u => u.Role)
                 .HasConversion<string>()
-                .HasMaxLength(20);
+                .HasMaxLength(30)
+                .IsRequired()
+                .HasDefaultValue(UserRole.Customer);
+
+            entity.Property(u => u.CreatedAt)
+                .IsRequired();
         });
 
         // CATEGORIES
@@ -90,7 +99,9 @@ public class ApplicationDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.ToTable(t =>
-                t.HasCheckConstraint("CK_Products_Price", "[Price] >= 0"));
+                t.HasCheckConstraint(
+                    "CK_Products_Price",
+                    "[Price] >= 0"));
         });
 
         // CART
@@ -126,7 +137,9 @@ public class ApplicationDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.ToTable(t =>
-                t.HasCheckConstraint("CK_CartItems_Quantity", "[Quantity] > 0"));
+                t.HasCheckConstraint(
+                    "CK_CartItems_Quantity",
+                    "[Quantity] > 0"));
         });
 
         // ORDERS
@@ -147,7 +160,9 @@ public class ApplicationDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.ToTable(t =>
-                t.HasCheckConstraint("CK_Orders_TotalAmount", "[TotalAmount] >= 0"));
+                t.HasCheckConstraint(
+                    "CK_Orders_TotalAmount",
+                    "[TotalAmount] >= 0"));
         });
 
         // ORDER ITEMS
@@ -170,8 +185,13 @@ public class ApplicationDbContext : DbContext
 
             entity.ToTable(t =>
             {
-                t.HasCheckConstraint("CK_OrderItems_Quantity", "[Quantity] > 0");
-                t.HasCheckConstraint("CK_OrderItems_UnitPrice", "[UnitPrice] >= 0");
+                t.HasCheckConstraint(
+                    "CK_OrderItems_Quantity",
+                    "[Quantity] > 0");
+
+                t.HasCheckConstraint(
+                    "CK_OrderItems_UnitPrice",
+                    "[UnitPrice] >= 0");
             });
         });
 
@@ -203,7 +223,9 @@ public class ApplicationDbContext : DbContext
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.ToTable(t =>
-                t.HasCheckConstraint("CK_Payments_Amount", "[Amount] >= 0"));
+                t.HasCheckConstraint(
+                    "CK_Payments_Amount",
+                    "[Amount] >= 0"));
         });
 
         // INVENTORY
@@ -221,8 +243,13 @@ public class ApplicationDbContext : DbContext
 
             entity.ToTable(t =>
             {
-                t.HasCheckConstraint("CK_Inventory_Stock", "[StockQuantity] >= 0");
-                t.HasCheckConstraint("CK_Inventory_Reorder", "[ReorderLevel] >= 0");
+                t.HasCheckConstraint(
+                    "CK_Inventory_Stock",
+                    "[StockQuantity] >= 0");
+
+                t.HasCheckConstraint(
+                    "CK_Inventory_Reorder",
+                    "[ReorderLevel] >= 0");
             });
         });
     }
