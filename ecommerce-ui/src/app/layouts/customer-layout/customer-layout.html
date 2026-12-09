@@ -3,8 +3,23 @@
 
   <nav>
     <a routerLink="/">Home</a>
-    <a routerLink="/login">Login</a>
-    <a routerLink="/register">Register</a>
+    <a routerLink="/products">Products</a>
+
+    @if (currentUser$ | async; as user) {
+      @if (user.role.toLowerCase() === 'admin') {
+        <a routerLink="/admin">Admin</a>
+      } @else {
+        <a routerLink="/cart" class="cart-link">
+          Cart ({{ (cartItemCount$ | async) ?? 0 }})
+        </a>
+      }
+      <button type="button" class="logout-button" (click)="logout()">
+        Logout ({{ user.fullName }})
+      </button>
+    } @else {
+      <a routerLink="/login">Login</a>
+      <a routerLink="/register">Register</a>
+    }
   </nav>
 </header>
 

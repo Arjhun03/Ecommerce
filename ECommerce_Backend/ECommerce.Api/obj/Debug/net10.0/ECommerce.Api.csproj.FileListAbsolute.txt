@@ -165,3 +165,5 @@
 /Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Backend/ECommerce.Api/bin/Debug/net10.0/runtimes/win-x64/native/msalruntime.dll
 /Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Backend/ECommerce.Api/bin/Debug/net10.0/runtimes/win-x86/native/msalruntime_x86.dll
 /Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Backend/ECommerce.Api/obj/Debug/net10.0/ECommerce.Api.sourcelink.json
+/Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Backend/ECommerce.Api/bin/Debug/net10.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll
+/Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Backend/ECommerce.Api/bin/Debug/net10.0/Microsoft.Bcl.Cryptography.dll

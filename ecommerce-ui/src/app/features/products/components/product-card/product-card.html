@@ -30,11 +30,27 @@
         {{ product().price | currency:'INR':'symbol':'1.2-2' }}
       </strong>
 
-      <span [class.active]="product().isActive"
-            [class.inactive]="!product().isActive">
-        {{ product().isActive ? 'Available' : 'Unavailable' }}
+      <span [class.active]="isInStock"
+            [class.inactive]="!isInStock">
+        {{ availabilityLabel }}
       </span>
     </div>
+
+    @if (showAddToCart()) {
+      <button
+        type="button"
+        class="add-to-cart-button"
+        [disabled]="!isInStock || isAdding()"
+        (click)="onAddToCart()">
+        @if (!isInStock) {
+          Out of Stock
+        } @else if (isAdding()) {
+          Adding...
+        } @else {
+          Add to Cart
+        }
+      </button>
+    }
   </div>
 
 </article>

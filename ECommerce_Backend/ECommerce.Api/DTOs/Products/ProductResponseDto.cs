@@ -17,4 +17,8 @@ public class ProductResponseDto
     public string CategoryName { get; set; } = string.Empty;
 
     public bool IsActive { get; set; }
+
+    public int StockQuantity { get; set; }
+
+    public bool IsInStock => StockQuantity > 0;
 }

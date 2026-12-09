@@ -8,6 +8,28 @@ export interface Product {
   imageUrl: string | null;
   isActive: boolean;
   categoryName: string;
+  stockQuantity?: number;
+  isInStock?: boolean;
+}
+
+export interface ProductSearchParams {
+  search?: string;
+  categoryId?: number | null;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  pageNumber: number;
+  pageSize: number;
+  sortBy?: 'name' | 'price';
+  sortOrder?: 'asc' | 'desc';
+  activeOnly?: boolean;
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  pageNumber: number;
+  pageSize: number;
+  totalRecords: number;
+  totalPages: number;
 }
 
 export interface CreateProduct {

@@ -1,0 +1,102 @@
+<section class="cart-page">
+  <header class="cart-header">
+    <div>
+      <h1>Shopping Cart</h1>
+      <p>Review your selected items and adjust quantities.</p>
+    </div>
+
+    <a routerLink="/products" class="continue-link">Continue Shopping</a>
+  </header>
+
+  @if (error$ | async; as errorMessage) {
+    <div class="error-banner">
+      <span>{{ errorMessage }}</span>
+      <button type="button" (click)="loadCart()">Retry</button>
+    </div>
+  }
+
+  @if (loading$ | async) {
+    <p class="status-message">Loading your shopping cart...</p>
+  } @else if (cart$ | async; as cart) {
+    @if (cart.items.length === 0) {
+      <div class="empty-cart">
+        <h2>Your shopping cart is empty.</h2>
+        <p>Explore our product catalogue to find items you need.</p>
+        <a routerLink="/products" class="browse-button">Browse Products</a>
+      </div>
+    } @else {
+      <div class="cart-layout">
+        <div class="cart-items">
+          @for (item of cart.items; track item.cartItemId) {
+            <article class="cart-item-card">
+              <div class="item-image">
+                @if (item.imageUrl) {
+                  <img [src]="item.imageUrl" [alt]="item.productName" />
+                } @else {
+                  <div class="image-placeholder">No Image</div>
+                }
+              </div>
+
+              <div class="item-info">
+                <h3>{{ item.productName }}</h3>
+                <p class="unit-price">
+                  Unit Price: {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}
+                </p>
+                <p class="stock-info">
+                  Available Stock: {{ item.availableStock }}
+                </p>
+              </div>
+
+              <div class="quantity-controls">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  [disabled]="item.quantity <= 1 || updatingItemId === item.cartItemId"
+                  (click)="decreaseQuantity(item)">
+                  -
+                </button>
+
+                <span class="quantity-value">{{ item.quantity }}</span>
+
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  [disabled]="item.quantity >= item.availableStock || updatingItemId === item.cartItemId"
+                  (click)="increaseQuantity(item)">
+                  +
+                </button>
+              </div>
+
+              <div class="item-subtotal">
+                <span class="subtotal-label">Subtotal</span>
+                <strong>{{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}</strong>
+              </div>
+
+              <button
+                type="button"
+                class="remove-button"
+                [disabled]="updatingItemId === item.cartItemId"
+                (click)="removeItem(item)">
+                Remove
+              </button>
+            </article>
+          }
+        </div>
+
+        <aside class="cart-summary">
+          <h2>Order Summary</h2>
+
+          <div class="summary-row">
+            <span>Total Items</span>
+            <strong>{{ cart.totalItems }}</strong>
+          </div>
+
+          <div class="summary-row total-row">
+            <span>Cart Total</span>
+            <strong>{{ cart.totalAmount | currency:'INR':'symbol':'1.2-2' }}</strong>
+          </div>
+        </aside>
+      </div>
+    }
+  }
+</section>

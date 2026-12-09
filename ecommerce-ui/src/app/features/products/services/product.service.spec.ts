@@ -144,4 +144,48 @@ describe('ProductService', () => {
 
     request.flush(null);
   });
+
+  it('should search products with filters, sorting, and pagination parameters', () => {
+    const pagedResponse = {
+      items: [{ ...mockProduct, stockQuantity: 5, isInStock: true }],
+      pageNumber: 2,
+      pageSize: 8,
+      totalRecords: 10,
+      totalPages: 2
+    };
+
+    service.searchProducts({
+      search: 'macbook',
+      categoryId: 1,
+      minPrice: 50000,
+      maxPrice: 120000,
+      pageNumber: 2,
+      pageSize: 8,
+      sortBy: 'price',
+      sortOrder: 'desc',
+      activeOnly: true
+    }).subscribe(result => {
+      expect(result.items.length).toBe(1);
+      expect(result.pageNumber).toBe(2);
+      expect(result.totalRecords).toBe(10);
+      expect(result.totalPages).toBe(2);
+    });
+
+    const request = httpMock.expectOne(
+      req =>
+        req.url === apiUrl &&
+        req.params.get('search') === 'macbook' &&
+        req.params.get('categoryId') === '1' &&
+        req.params.get('minPrice') === '50000' &&
+        req.params.get('maxPrice') === '120000' &&
+        req.params.get('pageNumber') === '2' &&
+        req.params.get('pageSize') === '8' &&
+        req.params.get('sortBy') === 'price' &&
+        req.params.get('sortOrder') === 'desc' &&
+        req.params.get('activeOnly') === 'true'
+    );
+
+    expect(request.request.method).toBe('GET');
+    request.flush(pagedResponse);
+  });
 });

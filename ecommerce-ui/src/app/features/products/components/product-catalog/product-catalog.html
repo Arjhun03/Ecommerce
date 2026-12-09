@@ -1,0 +1,177 @@
+<section class="catalog-page">
+  <header class="catalog-header">
+    <div>
+      <h1>Product Catalogue</h1>
+      <p>Search, filter, and browse available products.</p>
+    </div>
+  </header>
+
+  <section class="filters-panel">
+    <div class="filter-group search-group">
+      <label for="catalogSearch">Search</label>
+      <input
+        id="catalogSearch"
+        type="search"
+        placeholder="Search products by name..."
+        [value]="searchTerm"
+        (input)="onSearchInput($any($event.target).value)"
+      />
+    </div>
+
+    <div class="filter-group">
+      <label for="catalogCategory">Category</label>
+      <select
+        id="catalogCategory"
+        [value]="selectedCategoryId"
+        (change)="onCategoryChange($any($event.target).value)">
+        <option value="">All Categories</option>
+        @for (category of (categories$ | async) ?? []; track category.categoryId) {
+          <option [value]="category.categoryId">
+            {{ category.categoryName }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group price-group">
+      <label for="minPrice">Min Price</label>
+      <input
+        id="minPrice"
+        type="number"
+        min="0"
+        placeholder="0"
+        [value]="minPriceInput"
+        (input)="minPriceInput = $any($event.target).value"
+      />
+    </div>
+
+    <div class="filter-group price-group">
+      <label for="maxPrice">Max Price</label>
+      <input
+        id="maxPrice"
+        type="number"
+        min="0"
+        placeholder="Any"
+        [value]="maxPriceInput"
+        (input)="maxPriceInput = $any($event.target).value"
+      />
+    </div>
+
+    <div class="filter-actions">
+      <button type="button" class="apply-button" (click)="applyPriceFilters()">
+        Apply Price
+      </button>
+      <button type="button" class="clear-button" (click)="clearFilters()">
+        Reset
+      </button>
+    </div>
+
+    <div class="filter-group">
+      <label for="sortBy">Sort By</label>
+      <select
+        id="sortBy"
+        [value]="sortBy"
+        (change)="onSortByChange($any($event.target).value)">
+        <option value="name">Product Name</option>
+        <option value="price">Price</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="sortOrder">Order</label>
+      <select
+        id="sortOrder"
+        [value]="sortOrder"
+        (change)="onSortOrderChange($any($event.target).value)">
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="pageSize">Per Page</label>
+      <select
+        id="pageSize"
+        [value]="pageSize"
+        (change)="onPageSizeChange($any($event.target).value)">
+        <option value="4">4</option>
+        <option value="8">8</option>
+        <option value="12">12</option>
+        <option value="24">24</option>
+      </select>
+    </div>
+  </section>
+
+  @if (filterError()) {
+    <p class="feedback-banner error">{{ filterError() }}</p>
+  }
+
+  @if (cartFeedbackMessage()) {
+    <p
+      class="feedback-banner"
+      [class.error]="cartFeedbackError()"
+      [class.success]="!cartFeedbackError()">
+      {{ cartFeedbackMessage() }}
+    </p>
+  }
+
+  @if (catalogState$ | async; as state) {
+    @if (state.isLoading) {
+      <p class="status-message">Loading products...</p>
+    } @else if (state.errorMessage) {
+      <div class="error-box">
+        <p>{{ state.errorMessage }}</p>
+        <button type="button" (click)="retry()">Try Again</button>
+      </div>
+    } @else if (state.result.items.length === 0) {
+      <p class="status-message">No products match your search or filters.</p>
+    } @else {
+      <div class="results-summary">
+        <span>
+          Showing {{ state.result.items.length }} of {{ state.result.totalRecords }} product(s)
+        </span>
+        <span>
+          Page {{ state.result.pageNumber }} of {{ state.result.totalPages }}
+        </span>
+      </div>
+
+      <div class="catalog-grid">
+        @for (product of state.result.items; track product.productId) {
+          <app-product-card
+            [product]="product"
+            [showAddToCart]="true"
+            [isAdding]="addingProductId() === product.productId"
+            (addToCart)="onAddToCart($event)"
+          />
+        }
+      </div>
+
+      @if (state.result.totalPages > 1) {
+        <nav class="pagination" aria-label="Product pagination">
+          <button
+            type="button"
+            [disabled]="state.result.pageNumber <= 1"
+            (click)="goToPage(state.result.pageNumber - 1, state.result.totalPages)">
+            Previous
+          </button>
+
+          @for (page of getPageNumbers(state.result.totalPages); track page) {
+            <button
+              type="button"
+              [class.active-page]="page === state.result.pageNumber"
+              (click)="goToPage(page, state.result.totalPages)">
+              {{ page }}
+            </button>
+          }
+
+          <button
+            type="button"
+            [disabled]="state.result.pageNumber >= state.result.totalPages"
+            (click)="goToPage(state.result.pageNumber + 1, state.result.totalPages)">
+            Next
+          </button>
+        </nav>
+      }
+    }
+  }
+</section>

@@ -17,17 +17,58 @@ public class ProductsController : ControllerBase
 
     // GET: api/products
     // GET: api/products?categoryId=1
+    // GET: api/products?search=phone&minPrice=100&maxPrice=1000&pageNumber=1&pageSize=10&sortBy=price&sortOrder=asc
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] int? categoryId)
+    public async Task<IActionResult> GetAll([FromQuery] ProductQueryDto query)
     {
-        if (categoryId.HasValue && categoryId.Value <= 0)
+        var hasCatalogQuery =
+            !string.IsNullOrWhiteSpace(query.Search) ||
+            query.MinPrice.HasValue ||
+            query.MaxPrice.HasValue ||
+            query.PageNumber.HasValue ||
+            query.PageSize.HasValue ||
+            !string.IsNullOrWhiteSpace(query.SortBy) ||
+            !string.IsNullOrWhiteSpace(query.SortOrder) ||
+            query.ActiveOnly.HasValue;
+
+        if (!hasCatalogQuery)
         {
-            return BadRequest("Category ID must be greater than zero.");
+            if (query.CategoryId.HasValue && query.CategoryId.Value <= 0)
+            {
+                return BadRequest("Category ID must be greater than zero.");
+            }
+
+            var products = await _productService.GetAllAsync(query.CategoryId);
+
+            return Ok(products);
         }
 
-        var products = await _productService.GetAllAsync(categoryId);
+        try
+        {
+            var pagedProducts = await _productService.GetPagedAsync(query);
 
-        return Ok(products);
+            return Ok(pagedProducts);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    // GET: api/products/catalog
+    [HttpGet("catalog")]
+    public async Task<IActionResult> GetCatalog([FromQuery] ProductQueryDto query)
+    {
+        try
+        {
+            var pagedProducts = await _productService.GetPagedAsync(query);
+
+            return Ok(pagedProducts);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     // GET: api/products/1

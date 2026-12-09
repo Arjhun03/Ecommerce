@@ -168,3 +168,5 @@
 /Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Tests/ECommerce.UnitTests/obj/Debug/net10.0/ECommerce.UnitTests.genruntimeconfig.cache
 /Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Tests/ECommerce.UnitTests/obj/Debug/net10.0/ref/ECommerce.UnitTests.dll
 /Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Tests/ECommerce.UnitTests/obj/Debug/net10.0/ECommerce.UnitTests.sourcelink.json
+/Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Tests/ECommerce.UnitTests/bin/Debug/net10.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll
+/Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Tests/ECommerce.UnitTests/bin/Debug/net10.0/Microsoft.Bcl.Cryptography.dll

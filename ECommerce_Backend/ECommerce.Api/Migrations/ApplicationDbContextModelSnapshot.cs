@@ -287,6 +287,12 @@ namespace ECommerce.Api.Migrations
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Price");
+
+                    b.HasIndex("ProductName");
+
                     b.ToTable("Products", t =>
                         {
                             t.HasCheckConstraint("CK_Products_Price", "[Price] >= 0");

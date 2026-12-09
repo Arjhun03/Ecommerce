@@ -22,4 +22,7 @@ public class UpdateProductDto
     public int CategoryId { get; set; }
 
     public bool IsActive { get; set; }
+
+    [Range(0, int.MaxValue, ErrorMessage = "Stock quantity cannot be negative.")]
+    public int? StockQuantity { get; set; }
 }

@@ -98,6 +98,12 @@ public class ApplicationDbContext : DbContext
                 .HasForeignKey(p => p.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            entity.HasIndex(p => p.ProductName);
+
+            entity.HasIndex(p => p.Price);
+
+            entity.HasIndex(p => p.IsActive);
+
             entity.ToTable(t =>
                 t.HasCheckConstraint(
                     "CK_Products_Price",
