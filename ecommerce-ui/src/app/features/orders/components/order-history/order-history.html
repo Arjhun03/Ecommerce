@@ -1,0 +1,115 @@
+<section class="orders-page">
+  <header class="orders-header">
+    <div>
+      <h1>My Orders</h1>
+      <p>Track your order history, payment details, and delivery status.</p>
+    </div>
+
+    <a routerLink="/products" class="shop-link">Browse Products</a>
+  </header>
+
+  @if (successMessage()) {
+    <p class="banner success">{{ successMessage() }}</p>
+  }
+
+  @if (errorMessage()) {
+    <div class="banner error">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" (click)="loadOrders()">Retry</button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <p class="status-message">Loading your orders...</p>
+  } @else if (orders().length === 0) {
+    <div class="empty-orders">
+      <h2>No orders placed yet.</h2>
+      <p>Once you place an order, you can track its status here.</p>
+      <a routerLink="/products" class="browse-button">Start Shopping</a>
+    </div>
+  } @else {
+    <div class="orders-list">
+      @for (order of orders(); track order.orderId) {
+        <article class="order-card">
+          <div class="order-top">
+            <div>
+              <h3>Order #{{ order.orderId }}</h3>
+              <p class="order-date">
+                Placed on {{ order.orderDate | date:'medium' }}
+              </p>
+            </div>
+
+            <div class="order-badges">
+              <span
+                class="status-badge"
+                [attr.data-status]="order.status.toLowerCase()">
+                {{ order.status }}
+              </span>
+              <strong class="order-total">
+                {{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+              </strong>
+            </div>
+          </div>
+
+          <div class="order-meta">
+            <div>
+              <strong>Shipping To:</strong>
+              {{ order.shippingFullName }}, {{ order.shippingAddress }},
+              {{ order.shippingCity }} - {{ order.shippingPostalCode }}
+              ({{ order.shippingPhone }})
+            </div>
+
+            @if (order.payment; as payment) {
+              <div>
+                <strong>Payment:</strong>
+                {{ payment.paymentMethod }} · {{ payment.paymentStatus }}
+                @if (payment.transactionReference) {
+                  <span>(Ref: {{ payment.transactionReference }})</span>
+                }
+              </div>
+            }
+
+            @if (order.notes) {
+              <div>
+                <strong>Delivery Notes:</strong> {{ order.notes }}
+              </div>
+            }
+          </div>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Unit Price</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of order.items; track item.orderItemId) {
+                <tr>
+                  <td>{{ item.productName }}</td>
+                  <td>{{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          @if (canCancel(order)) {
+            <div class="order-actions">
+              <button
+                type="button"
+                class="cancel-button"
+                [disabled]="cancellingOrderId() === order.orderId"
+                (click)="cancelOrder(order)">
+                {{ cancellingOrderId() === order.orderId ? 'Cancelling...' : 'Cancel Order' }}
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

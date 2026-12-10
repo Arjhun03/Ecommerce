@@ -1,12 +1,24 @@
-
 import { Routes } from '@angular/router';
-
-import { CustomerLayout } from './layouts/customer-layout/customer-layout';
-import { AdminLayout } from './layouts/admin-layout/admin-layout';
-import { Home } from './features/home/home';
 
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
+
+import { Home } from './features/home/home';
+import { ProductCatalog } from './features/products/components/product-catalog/product-catalog';
+import { CartPage } from './features/cart/components/cart-page/cart-page';
+import { CheckoutComponent } from './features/orders/components/checkout/checkout';
+import { OrderHistoryComponent } from './features/orders/components/order-history/order-history';
+import { AdminOrdersComponent } from './features/orders/components/admin-orders/admin-orders';
+import { Login } from './features/auth/login/login';
+import { Register } from './features/auth/register/register';
+
+import { CategoryList } from './features/categories/components/category-list/category-list';
+import { CategoryForm } from './features/categories/components/category-form/category-form';
+import { ProductList } from './features/products/components/product-list/product-list';
+import { ProductForm } from './features/products/components/product-form/product-form';
+
+import { CustomerLayout } from './layouts/customer-layout/customer-layout';
+import { AdminLayout } from './layouts/admin-layout/admin-layout';
 
 export const routes: Routes = [
   // Customer pages
@@ -14,95 +26,35 @@ export const routes: Routes = [
     path: '',
     component: CustomerLayout,
     children: [
-      {
-        path: '',
-        component: Home
-      },
-      {
-        path: 'products',
-        loadComponent: () =>
-          import('./features/products/components/product-catalog/product-catalog')
-            .then(page => page.ProductCatalog)
-      },
-      {
-        path: 'cart',
-        canActivate: [authGuard],
-        loadComponent: () =>
-          import('./features/cart/components/cart-page/cart-page')
-            .then(page => page.CartPage)
-      },
-      {
-        path: 'login',
-        loadComponent: () =>
-          import('./features/auth/login/login')
-            .then(page => page.Login)
-      },
-      {
-        path: 'register',
-        loadComponent: () =>
-          import('./features/auth/register/register')
-            .then(page => page.Register)
-      }
+      { path: '', component: Home },
+      { path: 'products', component: ProductCatalog },
+      { path: 'cart', component: CartPage, canActivate: [authGuard] },
+      { path: 'checkout', component: CheckoutComponent, canActivate: [authGuard] },
+      { path: 'orders', component: OrderHistoryComponent, canActivate: [authGuard] },
+      { path: 'login', component: Login },
+      { path: 'register', component: Register }
     ]
   },
 
-  // Admin pages - Admin role required
+  // Admin pages (authentication and Admin role required)
   {
     path: 'admin',
     component: AdminLayout,
     canActivate: [authGuard],
     canActivateChild: [roleGuard],
-    data: {
-      roles: ['Admin']
-    },
+    data: { roles: ['Admin'] },
     children: [
-      {
-        path: '',
-        redirectTo: 'categories',
-        pathMatch: 'full'
-      },
-      {
-        path: 'categories',
-        loadComponent: () =>
-          import('./features/categories/components/category-list/category-list')
-            .then(page => page.CategoryList)
-      },
-      {
-        path: 'categories/new',
-        loadComponent: () =>
-          import('./features/categories/components/category-form/category-form')
-            .then(page => page.CategoryForm)
-      },
-      {
-        path: 'categories/edit/:id',
-        loadComponent: () =>
-          import('./features/categories/components/category-form/category-form')
-            .then(page => page.CategoryForm)
-      },
-      {
-        path: 'products',
-        loadComponent: () =>
-          import('./features/products/components/product-list/product-list')
-            .then(page => page.ProductList)
-      },
-      {
-        path: 'products/new',
-        loadComponent: () =>
-          import('./features/products/components/product-form/product-form')
-            .then(page => page.ProductForm)
-      },
-      {
-        path: 'products/edit/:id',
-        loadComponent: () =>
-          import('./features/products/components/product-form/product-form')
-            .then(page => page.ProductForm)
-      }
+      { path: '', redirectTo: 'categories', pathMatch: 'full' },
+      { path: 'categories', component: CategoryList },
+      { path: 'categories/new', component: CategoryForm },
+      { path: 'categories/edit/:id', component: CategoryForm },
+      { path: 'products', component: ProductList },
+      { path: 'products/new', component: ProductForm },
+      { path: 'products/edit/:id', component: ProductForm },
+      { path: 'orders', component: AdminOrdersComponent }
     ]
   },
 
-  // Unknown URLs
-  {
-    path: '**',
-    redirectTo: ''
-  }
+  // Unknown URLs go to the home page
+  { path: '**', redirectTo: '' }
 ];

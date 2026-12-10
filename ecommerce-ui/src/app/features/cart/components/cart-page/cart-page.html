@@ -95,6 +95,10 @@
             <span>Cart Total</span>
             <strong>{{ cart.totalAmount | currency:'INR':'symbol':'1.2-2' }}</strong>
           </div>
+
+          <a routerLink="/checkout" class="checkout-button">
+            Proceed to Checkout
+          </a>
         </aside>
       </div>
     }

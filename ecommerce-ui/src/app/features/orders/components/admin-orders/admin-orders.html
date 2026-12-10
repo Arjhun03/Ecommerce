@@ -1,0 +1,63 @@
+<section class="admin-orders-page">
+  <div class="page-header">
+    <div>
+      <h2>Order Management</h2>
+      <p>Review customer orders and update fulfillment status.</p>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="error-message">{{ errorMessage() }}</p>
+  }
+
+  @if (isLoading()) {
+    <p class="status-message">Loading orders...</p>
+  } @else if (orders().length === 0) {
+    <p class="status-message">No orders found.</p>
+  } @else {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th>Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.orderId) {
+            <tr>
+              <td>#{{ order.orderId }}</td>
+              <td>{{ order.customerName }}</td>
+              <td>{{ order.orderDate | date:'short' }}</td>
+              <td>{{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td>
+                {{ order.payment?.paymentMethod || '-' }}
+                ({{ order.payment?.paymentStatus || '-' }})
+              </td>
+              <td>{{ order.status }}</td>
+              <td>
+                @if (getNextStatuses(order.status).length > 0) {
+                  <select
+                    [disabled]="updatingOrderId() === order.orderId"
+                    (change)="changeStatus(order, $any($event.target).value)">
+                    <option value="">Select action...</option>
+                    @for (status of getNextStatuses(order.status); track status) {
+                      <option [value]="status">{{ status }}</option>
+                    }
+                  </select>
+                } @else {
+                  <span>Finalized</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

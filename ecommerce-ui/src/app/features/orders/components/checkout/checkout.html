@@ -1,0 +1,263 @@
+<section class="checkout-page">
+  <header class="checkout-header">
+    <div>
+      <h1>Checkout</h1>
+      <p>Enter shipping details, payment method, and confirm your order.</p>
+    </div>
+
+    <a routerLink="/cart" class="back-link">Back to Cart</a>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (cartLoading$ | async) {
+    <p class="status-message">Loading your cart...</p>
+  } @else if (cart$ | async; as cart) {
+    @if (cart.items.length === 0) {
+      <div class="empty-cart-box">
+        <h2>Your cart is empty.</h2>
+        <p>Add products to your cart before checking out.</p>
+        <a routerLink="/products" class="browse-button">Browse Products</a>
+      </div>
+    } @else {
+      <div class="checkout-layout">
+        <form
+          class="checkout-form"
+          [formGroup]="checkoutForm"
+          (ngSubmit)="submitOrder()"
+          novalidate>
+
+          <section class="form-section">
+            <h2>Shipping Information</h2>
+
+            <div class="field-group">
+              <label for="shippingFullName">Recipient Full Name</label>
+              <input
+                id="shippingFullName"
+                type="text"
+                formControlName="shippingFullName"
+                placeholder="John Doe"
+              />
+              @if (checkoutForm.controls.shippingFullName.touched && checkoutForm.controls.shippingFullName.invalid) {
+                <small class="field-error">
+                  Enter a valid recipient name (at least 2 characters).
+                </small>
+              }
+            </div>
+
+            <div class="field-group">
+              <label for="shippingAddress">Street Address</label>
+              <input
+                id="shippingAddress"
+                type="text"
+                formControlName="shippingAddress"
+                placeholder="123 Main Street, Apartment 4B"
+              />
+              @if (checkoutForm.controls.shippingAddress.touched && checkoutForm.controls.shippingAddress.invalid) {
+                <small class="field-error">
+                  Enter a valid shipping address (at least 5 characters).
+                </small>
+              }
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="shippingCity">City</label>
+                <input
+                  id="shippingCity"
+                  type="text"
+                  formControlName="shippingCity"
+                  placeholder="Bengaluru"
+                />
+                @if (checkoutForm.controls.shippingCity.touched && checkoutForm.controls.shippingCity.invalid) {
+                  <small class="field-error">City is required.</small>
+                }
+              </div>
+
+              <div class="field-group">
+                <label for="shippingPostalCode">Postal Code</label>
+                <input
+                  id="shippingPostalCode"
+                  type="text"
+                  formControlName="shippingPostalCode"
+                  placeholder="560001"
+                />
+                @if (checkoutForm.controls.shippingPostalCode.touched && checkoutForm.controls.shippingPostalCode.invalid) {
+                  <small class="field-error">Enter a 5 or 6 digit postal code.</small>
+                }
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="shippingPhone">Phone Number</label>
+              <input
+                id="shippingPhone"
+                type="tel"
+                formControlName="shippingPhone"
+                placeholder="9876543210"
+              />
+              @if (checkoutForm.controls.shippingPhone.touched && checkoutForm.controls.shippingPhone.invalid) {
+                <small class="field-error">Enter a valid 10 to 15 digit phone number.</small>
+              }
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h2>Payment Method</h2>
+
+            <div class="field-group">
+              <label for="paymentMethod">Select Payment Method</label>
+              <select id="paymentMethod" formControlName="paymentMethod">
+                <option value="CashOnDelivery">Cash on Delivery</option>
+                <option value="Upi">UPI</option>
+                <option value="Card">Credit / Debit Card</option>
+              </select>
+            </div>
+
+            @if (selectedPaymentMethod === 'Upi') {
+              <div class="dynamic-payment-panel">
+                <div class="field-group">
+                  <label for="upiId">UPI ID</label>
+                  <input
+                    id="upiId"
+                    type="text"
+                    formControlName="upiId"
+                    placeholder="username@upi"
+                  />
+                  @if (checkoutForm.controls.upiId.touched && checkoutForm.controls.upiId.invalid) {
+                    <small class="field-error">Enter a valid UPI ID (e.g. name@bank).</small>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (selectedPaymentMethod === 'Card') {
+              <div class="dynamic-payment-panel" formGroupName="cardDetails">
+                <div class="field-group">
+                  <label for="cardNumber">Card Number</label>
+                  <input
+                    id="cardNumber"
+                    type="text"
+                    formControlName="cardNumber"
+                    placeholder="1234 5678 9012 3456"
+                  />
+                  @if (cardDetailsGroup.controls.cardNumber.touched && cardDetailsGroup.controls.cardNumber.invalid) {
+                    <small class="field-error">Enter a valid 16-digit card number.</small>
+                  }
+                </div>
+
+                <div class="field-row">
+                  <div class="field-group">
+                    <label for="cardExpiry">Expiry (MM/YY)</label>
+                    <input
+                      id="cardExpiry"
+                      type="text"
+                      formControlName="cardExpiry"
+                      placeholder="12/28"
+                    />
+                    @if (cardDetailsGroup.controls.cardExpiry.touched && cardDetailsGroup.controls.cardExpiry.invalid) {
+                      <small class="field-error">
+                        @if (cardDetailsGroup.controls.cardExpiry.errors?.['expiredCard']) {
+                          Card has expired.
+                        } @else {
+                          Enter a valid future MM/YY date.
+                        }
+                      </small>
+                    }
+                  </div>
+
+                  <div class="field-group">
+                    <label for="cardCvv">CVV</label>
+                    <input
+                      id="cardCvv"
+                      type="password"
+                      formControlName="cardCvv"
+                      placeholder="123"
+                    />
+                    @if (cardDetailsGroup.controls.cardCvv.touched && cardDetailsGroup.controls.cardCvv.invalid) {
+                      <small class="field-error">Enter a valid 3 or 4 digit CVV.</small>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (selectedPaymentMethod !== 'CashOnDelivery') {
+              <label class="simulate-checkbox">
+                <input type="checkbox" formControlName="simulatePaymentFailure" />
+                Simulate payment gateway failure (tests transaction rollback)
+              </label>
+            }
+          </section>
+
+          <section class="form-section">
+            <div class="instructions-header">
+              <h2>Delivery Instructions (Optional)</h2>
+              <button
+                type="button"
+                class="add-instruction-button"
+                (click)="addInstruction()">
+                + Add Instruction
+              </button>
+            </div>
+
+            <div formArrayName="deliveryInstructions" class="instructions-list">
+              @for (control of deliveryInstructions.controls; track $index) {
+                <div class="instruction-row">
+                  <div class="instruction-input-wrap">
+                    <input
+                      type="text"
+                      [formControlName]="$index"
+                      placeholder="e.g. Ring doorbell twice"
+                    />
+                    @if (control.touched && control.invalid) {
+                      <small class="field-error">
+                        Instruction cannot be blank and must be under 120 characters.
+                      </small>
+                    }
+                  </div>
+
+                  <button
+                    type="button"
+                    class="remove-instruction-button"
+                    (click)="removeInstruction($index)">
+                    Remove
+                  </button>
+                </div>
+              }
+            </div>
+          </section>
+
+          <button
+            type="submit"
+            class="place-order-button"
+            [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Placing Order...' : 'Place Order' }}
+          </button>
+        </form>
+
+        <aside class="order-summary">
+          <h2>Order Summary</h2>
+
+          <ul class="summary-items">
+            @for (item of cart.items; track item.cartItemId) {
+              <li>
+                <span>{{ item.productName }} x {{ item.quantity }}</span>
+                <strong>{{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}</strong>
+              </li>
+            }
+          </ul>
+
+          <div class="summary-total">
+            <span>Total ({{ cart.totalItems }} items)</span>
+            <strong>{{ cart.totalAmount | currency:'INR':'symbol':'1.2-2' }}</strong>
+          </div>
+        </aside>
+      </div>
+    }
+  }
+</section>

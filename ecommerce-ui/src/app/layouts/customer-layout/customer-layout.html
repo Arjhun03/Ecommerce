@@ -12,6 +12,7 @@
         <a routerLink="/cart" class="cart-link">
           Cart ({{ (cartItemCount$ | async) ?? 0 }})
         </a>
+        <a routerLink="/orders">Orders</a>
       }
       <button type="button" class="logout-button" (click)="logout()">
         Logout ({{ user.fullName }})

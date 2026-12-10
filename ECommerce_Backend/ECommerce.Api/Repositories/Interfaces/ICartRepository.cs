@@ -18,5 +18,7 @@ public interface ICartRepository
 
     Task RemoveCartItemAsync(CartItem item);
 
+    Task ClearCartAsync(Cart cart);
+
     Task UpdateCartAsync(Cart cart);
 }

@@ -160,6 +160,33 @@ public class ApplicationDbContext : DbContext
                 .HasConversion<string>()
                 .HasMaxLength(20);
 
+            entity.Property(o => o.ShippingFullName)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.Property(o => o.ShippingAddress)
+                .HasMaxLength(250)
+                .IsRequired();
+
+            entity.Property(o => o.ShippingCity)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.Property(o => o.ShippingPostalCode)
+                .HasMaxLength(15)
+                .IsRequired();
+
+            entity.Property(o => o.ShippingPhone)
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.Property(o => o.Notes)
+                .HasMaxLength(500);
+
+            entity.HasIndex(o => o.OrderDate);
+
+            entity.HasIndex(o => o.Status);
+
             entity.HasOne(o => o.User)
                 .WithMany(u => u.Orders)
                 .HasForeignKey(o => o.UserId)

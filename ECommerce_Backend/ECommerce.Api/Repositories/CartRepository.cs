@@ -68,6 +68,17 @@ public class CartRepository : ICartRepository
         await _context.SaveChangesAsync();
     }
 
+    public async Task ClearCartAsync(Cart cart)
+    {
+        if (cart.CartItems.Count > 0)
+        {
+            _context.CartItems.RemoveRange(cart.CartItems);
+        }
+
+        cart.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+    }
+
     public async Task UpdateCartAsync(Cart cart)
     {
         _context.Carts.Update(cart);
