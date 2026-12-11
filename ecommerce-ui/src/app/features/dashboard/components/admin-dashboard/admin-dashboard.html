@@ -1,0 +1,229 @@
+<section class="dashboard-page">
+  <header class="dashboard-header">
+    <div>
+      <h2>Store Overview</h2>
+      <p>Real-time sales, order breakdown, and inventory health metrics.</p>
+    </div>
+
+    <div class="header-actions">
+      @if (lastRefreshed(); as refreshedAt) {
+        <span class="refreshed-label">
+          Updated {{ refreshedAt | date:'shortTime' }}
+        </span>
+      }
+
+      <button
+        type="button"
+        class="refresh-button"
+        [disabled]="isLoading()"
+        (click)="refreshDashboard()">
+        {{ isLoading() ? 'Refreshing...' : 'Refresh' }}
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" (click)="refreshDashboard()">Retry</button>
+    </div>
+  }
+
+  @if (isLoading() && !summary()) {
+    <p class="status-message">Loading dashboard analytics...</p>
+  } @else if (summary(); as data) {
+    @if (alertStatusMessage()) {
+      <p
+        class="alert-strip"
+        [class.warning]="hasLowStockAlerts()"
+        [class.healthy]="!hasLowStockAlerts()">
+        {{ alertStatusMessage() }}
+        <a routerLink="/admin/inventory">Manage Inventory</a>
+      </p>
+    }
+
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <span class="kpi-label">Total Revenue</span>
+        <strong class="kpi-value">
+          {{ data.totalRevenue | currency:'INR':'symbol':'1.2-2' }}
+        </strong>
+        <small>Avg Order: {{ averageOrderValue() | currency:'INR':'symbol':'1.0-0' }}</small>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Total Orders</span>
+        <strong class="kpi-value">{{ data.totalOrders }}</strong>
+        <small>Customers: {{ data.totalCustomers }}</small>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Products Active</span>
+        <strong class="kpi-value">
+          {{ data.activeProducts }} / {{ data.totalProducts }}
+        </strong>
+        <small>{{ activeProductRatio() }}% active in {{ data.totalCategories }} categories</small>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Stock Alerts</span>
+        <strong class="kpi-value">{{ totalStockAlerts() }}</strong>
+        <small>
+          {{ data.lowStockCount }} low stock · {{ data.outOfStockCount }} out of stock
+        </small>
+      </article>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h3>Orders by Status</h3>
+          <a routerLink="/admin/orders">View All Orders</a>
+        </div>
+
+        @if (data.ordersByStatus.length === 0) {
+          <p class="empty-note">No orders placed yet.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Orders</th>
+                <th>Total Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of data.ordersByStatus; track row.status) {
+                <tr>
+                  <td>{{ row.status }}</td>
+                  <td>{{ row.orderCount }}</td>
+                  <td>{{ row.totalAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+
+      <section class="panel">
+        <h3>Sales by Category</h3>
+
+        @if (data.categorySales.length === 0) {
+          <p class="empty-note">No category sales recorded yet.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Units Sold</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cat of data.categorySales; track cat.categoryId) {
+                <tr>
+                  <td>{{ cat.categoryName }}</td>
+                  <td>{{ cat.unitsSold }}</td>
+                  <td>{{ cat.totalRevenue | currency:'INR':'symbol':'1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+
+      <section class="panel">
+        <h3>Top Selling Products</h3>
+
+        @if (data.topSellingProducts.length === 0) {
+          <p class="empty-note">No product sales recorded yet.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Units Sold</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of data.topSellingProducts; track product.productId) {
+                <tr>
+                  <td>{{ product.productName }}</td>
+                  <td>{{ product.unitsSold }}</td>
+                  <td>{{ product.totalRevenue | currency:'INR':'symbol':'1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h3>Low &amp; Out-of-Stock Items</h3>
+          <a routerLink="/admin/inventory">Adjust Stock</a>
+        </div>
+
+        @if (data.lowStockItems.length === 0) {
+          <p class="empty-note">No low-stock items detected.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Stock</th>
+                <th>Reorder Level</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of data.lowStockItems; track item.productId) {
+                <tr>
+                  <td>{{ item.productName }}</td>
+                  <td [class.danger-text]="item.isOutOfStock">
+                    {{ item.stockQuantity }}
+                  </td>
+                  <td>{{ item.reorderLevel }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+    </div>
+
+    <section class="panel recent-orders-panel">
+      <div class="panel-header">
+        <h3>Recent Orders</h3>
+        <a routerLink="/admin/orders">Manage Orders</a>
+      </div>
+
+      @if (data.recentOrders.length === 0) {
+        <p class="empty-note">No recent orders found.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of data.recentOrders; track order.orderId) {
+              <tr>
+                <td>#{{ order.orderId }}</td>
+                <td>{{ order.customerName }}</td>
+                <td>{{ order.orderDate | date:'short' }}</td>
+                <td>{{ order.status }}</td>
+                <td>{{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+</section>

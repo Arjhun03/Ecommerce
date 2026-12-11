@@ -1,0 +1,170 @@
+<section class="inventory-page">
+  <header class="page-header">
+    <div>
+      <h2>Inventory Management</h2>
+      <p>Monitor stock levels, reorder thresholds, and adjust product quantities.</p>
+    </div>
+
+    <div class="summary-pills">
+      <span class="pill">Total Units: <strong>{{ totalUnitsInStock() }}</strong></span>
+      <span class="pill warning">Low Stock: <strong>{{ lowStockCount() }}</strong></span>
+      <span class="pill danger">Out of Stock: <strong>{{ outOfStockCount() }}</strong></span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="filter-tabs">
+      <button
+        type="button"
+        [class.active]="activeFilter() === 'all'"
+        (click)="setFilter('all')">
+        All Products
+      </button>
+      <button
+        type="button"
+        [class.active]="activeFilter() === 'low'"
+        (click)="setFilter('low')">
+        Low Stock ({{ lowStockCount() }})
+      </button>
+      <button
+        type="button"
+        [class.active]="activeFilter() === 'out'"
+        (click)="setFilter('out')">
+        Out of Stock ({{ outOfStockCount() }})
+      </button>
+    </div>
+
+    <input
+      type="search"
+      class="search-input"
+      placeholder="Search product or category..."
+      [value]="searchTerm()"
+      (input)="onSearchChange($any($event.target).value)"
+    />
+  </div>
+
+  @if (errorMessage()) {
+    <div class="banner error" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" (click)="loadInventory()">Retry</button>
+    </div>
+  }
+
+  @if (statusFeedback()) {
+    <p class="banner success">{{ statusFeedback() }}</p>
+  }
+
+  @if (isLoading()) {
+    <p class="status-message">Loading inventory...</p>
+  } @else if (visibleItems().length === 0) {
+    <p class="status-message">No inventory records match the current filter.</p>
+  } @else {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Reorder Level</th>
+            <th>Status</th>
+            <th>Quick Adjust</th>
+            <th>Edit</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of visibleItems(); track item.productId) {
+            <tr>
+              <td>{{ item.productName }}</td>
+              <td>{{ item.categoryName }}</td>
+              <td>{{ item.price | currency:'INR':'symbol':'1.2-2' }}</td>
+
+              @if (editingProductId() === item.productId) {
+                <td>
+                  <input
+                    type="number"
+                    min="0"
+                    class="inline-input"
+                    aria-label="Edit stock quantity"
+                    [value]="editStockInput()"
+                    (input)="editStockInput.set(+$any($event.target).value)"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    min="0"
+                    class="inline-input"
+                    aria-label="Edit reorder level"
+                    [value]="editReorderInput()"
+                    (input)="editReorderInput.set(+$any($event.target).value)"
+                  />
+                </td>
+              } @else {
+                <td><strong>{{ item.stockQuantity }}</strong></td>
+                <td>{{ item.reorderLevel }}</td>
+              }
+
+              <td>
+                @if (item.isOutOfStock) {
+                  <span class="badge danger">Out of Stock</span>
+                } @else if (item.isLowStock) {
+                  <span class="badge warning">Low Stock</span>
+                } @else {
+                  <span class="badge healthy">In Stock</span>
+                }
+              </td>
+
+              <td class="adjust-actions">
+                <button
+                  type="button"
+                  [disabled]="item.stockQuantity <= 0 || updatingProductId() === item.productId"
+                  (click)="adjustStock(item, -1)">
+                  -1
+                </button>
+                <button
+                  type="button"
+                  [disabled]="updatingProductId() === item.productId"
+                  (click)="adjustStock(item, 1)">
+                  +1
+                </button>
+                <button
+                  type="button"
+                  [disabled]="updatingProductId() === item.productId"
+                  (click)="adjustStock(item, 5)">
+                  +5
+                </button>
+              </td>
+
+              <td class="edit-actions">
+                @if (editingProductId() === item.productId) {
+                  <button
+                    type="button"
+                    class="save-button"
+                    [disabled]="updatingProductId() === item.productId"
+                    (click)="saveEdit(item)">
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    class="cancel-button"
+                    (click)="cancelEdit()">
+                    Cancel
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="edit-button"
+                    (click)="startEdit(item)">
+                    Update
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

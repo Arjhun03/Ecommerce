@@ -9,6 +9,8 @@ import { CartPage } from './features/cart/components/cart-page/cart-page';
 import { CheckoutComponent } from './features/orders/components/checkout/checkout';
 import { OrderHistoryComponent } from './features/orders/components/order-history/order-history';
 import { AdminOrdersComponent } from './features/orders/components/admin-orders/admin-orders';
+import { AdminDashboardComponent } from './features/dashboard/components/admin-dashboard/admin-dashboard';
+import { InventoryManagementComponent } from './features/inventory/components/inventory-management/inventory-management';
 import { Login } from './features/auth/login/login';
 import { Register } from './features/auth/register/register';
 
@@ -44,13 +46,15 @@ export const routes: Routes = [
     canActivateChild: [roleGuard],
     data: { roles: ['Admin'] },
     children: [
-      { path: '', redirectTo: 'categories', pathMatch: 'full' },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: AdminDashboardComponent },
       { path: 'categories', component: CategoryList },
       { path: 'categories/new', component: CategoryForm },
       { path: 'categories/edit/:id', component: CategoryForm },
       { path: 'products', component: ProductList },
       { path: 'products/new', component: ProductForm },
       { path: 'products/edit/:id', component: ProductForm },
+      { path: 'inventory', component: InventoryManagementComponent },
       { path: 'orders', component: AdminOrdersComponent }
     ]
   },
