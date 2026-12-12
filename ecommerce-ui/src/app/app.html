@@ -1,1 +1,23 @@
+@if (isLoading()) {
+  <div class="global-loading-bar" role="status" aria-live="polite" aria-label="Loading"></div>
+}
+
+@if (notification(); as toast) {
+  <div
+    class="global-toast"
+    [class.error]="toast.type === 'error'"
+    [class.success]="toast.type === 'success'"
+    role="alert"
+    aria-live="assertive">
+    <span>{{ toast.message }}</span>
+    <button
+      type="button"
+      class="toast-close"
+      aria-label="Dismiss notification"
+      (click)="dismissNotification()">
+      ×
+    </button>
+  </div>
+}
+
 <router-outlet />

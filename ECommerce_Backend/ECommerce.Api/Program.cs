@@ -1,6 +1,7 @@
 
 using System.Text;
 using ECommerce.Api.Data;
+using ECommerce.Api.Middleware;
 using ECommerce.Api.Models;
 using ECommerce.Api.Repositories;
 using ECommerce.Api.Repositories.Interfaces;
@@ -117,12 +118,21 @@ builder.Services
 builder.Services.AddAuthorization();
 
 // CORS
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>();
+
+if (allowedOrigins is null || allowedOrigins.Length == 0)
+{
+    allowedOrigins = new[] { "http://localhost:4200", "https://localhost:4200" };
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularPolicy", policy =>
     {
         policy
-            .WithOrigins("http://localhost:4200")
+            .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -135,13 +145,19 @@ var app = builder.Build();
 
 await AdminUserSeeder.SeedAsync(app.Services);
 
+app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseCors("AngularPolicy");
 
@@ -152,3 +168,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

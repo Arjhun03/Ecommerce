@@ -17,6 +17,7 @@ public class CategoryRepository : ICategoryRepository
     public async Task<List<Category>> GetAllAsync()
     {
         return await _context.Categories
+            .AsNoTracking()
             .Include(c => c.Products)
             .OrderBy(c => c.CategoryId)
             .ToListAsync();

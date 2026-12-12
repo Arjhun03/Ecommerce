@@ -18,6 +18,7 @@ public class ProductRepository : IProductRepository
     public async Task<List<Product>> GetAllAsync(int? categoryId = null)
     {
         IQueryable<Product> query = _context.Products
+            .AsNoTracking()
             .Include(p => p.Category)
             .Include(p => p.Inventory);
 

@@ -60,6 +60,18 @@
   ],
   "logs": [
     {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg",
+      "projectPath": "/Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Backend/ECommerce.Api/ECommerce.Api.csproj",
+      "warningLevel": 1,
+      "filePath": "/Users/arjhun_03/RiderProjects/ECommerce/ECommerce_Backend/ECommerce.Api/ECommerce.Api.csproj",
+      "libraryId": "Microsoft.Bcl.Cryptography",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
       "code": "NU1902",
       "level": "Warning",
       "message": "Package 'System.Security.Cryptography.Pkcs' 9.0.11 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-2fmv-rv2c-59x7",
