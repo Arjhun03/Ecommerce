@@ -30,6 +30,7 @@
 
 .admin-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
   padding: 15px;
   background: white;
@@ -49,4 +50,15 @@
 
 .admin-content {
   margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .admin-container {
+    padding: 16px;
+  }
+
+  .admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

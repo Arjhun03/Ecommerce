@@ -60,3 +60,21 @@
   text-align: center;
   background: #f3f4f6;
 }
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 20px;
+
+    nav {
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+  }
+
+  .main-content {
+    padding: 20px;
+  }
+}
